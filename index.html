@@ -32,6 +32,43 @@
 
     .container { max-width: 1040px; margin: 0 auto; }
 
+    /* Auth Gate (로그인 화면) */
+    #authGate {
+      max-width: 420px;
+      margin: 12vh auto 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    #authGate h1 { font-size: 1.45rem; margin-bottom: 10px; }
+    #authGate p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; margin-bottom: 24px; }
+    .btn-google {
+      width: 100%;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #1f2937;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-google:hover { filter: brightness(0.95); }
+    #authError {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--expense);
+      min-height: 18px;
+    }
+
     /* Header */
     header {
       display: flex;
@@ -42,9 +79,12 @@
       margin-bottom: 18px;
     }
     .title-wrap h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+    .status-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px;
+    }
     .status-badge {
       display: inline-flex; align-items: center; gap: 6px;
-      margin-top: 6px; font-size: 0.78rem; color: var(--muted);
+      font-size: 0.78rem; color: var(--muted);
       background: var(--card); border: 1px solid var(--border);
       padding: 4px 10px; border-radius: 999px;
     }
@@ -52,7 +92,7 @@
     .dot.live { background: var(--income); box-shadow: 0 0 8px var(--income); }
 
     .header-actions {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
     }
     .month-picker {
       display: flex; align-items: center; gap: 8px;
@@ -67,7 +107,7 @@
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--card-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 14px; font-size: 0.88rem; font-weight: 600;
+      padding: 9px 14px; font-size: 0.86rem; font-weight: 600;
       cursor: pointer; text-decoration: none; transition: 0.15s;
     }
     .nav-btn:hover { border-color: var(--accent); background: #1c2e4f; }
@@ -76,6 +116,8 @@
       color: #fdba74;
     }
     .nav-btn.delivery-link:hover { background: rgba(251, 146, 60, 0.12); }
+    .nav-btn.logout { color: var(--muted); padding: 9px 12px; }
+    .nav-btn.logout:hover { border-color: var(--expense); color: var(--expense); }
 
     /* Views */
     .view { display: none; }
@@ -170,711 +212,4 @@
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
-    .tag-income { background: rgba(56, 211, 159, 0.14); color: var(--income); }
-    .tag-expense { background: rgba(255, 107, 122, 0.14); color: var(--expense); }
-    .tag-saving { background: rgba(96, 165, 250, 0.14); color: var(--saving); }
-    .btn-del {
-      background: transparent; border: 1px solid var(--border); color: var(--muted);
-      border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;
-    }
-    .btn-del:hover { border-color: var(--expense); color: var(--expense); }
-    .empty { text-align: center; color: var(--muted); padding: 26px 0; font-size: 0.9rem; }
-
-    /* Delivery Calendar View */
-    .delivery-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 12px; margin-bottom: 18px;
-    }
-    @media (max-width: 640px) { .delivery-stats { grid-template-columns: 1fr; } }
-
-    .cal-weekdays {
-      display: grid; grid-template-columns: repeat(7, 1fr);
-      gap: 6px; margin-bottom: 6px;
-    }
-    .cal-weekdays div {
-      text-align: center; font-size: 0.78rem; color: var(--muted);
-      font-weight: 600; padding: 4px 0;
-    }
-    .cal-weekdays div.sun { color: #f87171; }
-    .cal-weekdays div.sat { color: #60a5fa; }
-
-    .cal-grid {
-      display: grid; grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-    .cal-cell {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 10px; min-height: 82px; padding: 7px;
-      cursor: pointer; transition: 0.12s;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .cal-cell:hover { border-color: var(--delivery); background: #1d2d4a; }
-    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
-    .cal-cell.selected { border-color: var(--delivery); box-shadow: 0 0 0 1px var(--delivery); }
-    .cal-day { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
-    .cal-cell.sun .cal-day { color: #f87171; }
-    .cal-cell.sat .cal-day { color: #60a5fa; }
-    .cal-badge {
-      font-size: 0.72rem; font-weight: 700; color: #fdba74;
-      background: rgba(251, 146, 60, 0.16);
-      border-radius: 6px; padding: 3px 5px;
-      text-align: right; font-variant-numeric: tabular-nums;
-      word-break: break-all;
-    }
-    .cal-count { font-size: 0.68rem; color: var(--muted); text-align: right; margin-top: 2px; }
-
-    .delivery-form-grid {
-      display: grid; grid-template-columns: 145px 1.6fr 140px auto;
-      gap: 10px; align-items: end;
-    }
-    @media (max-width: 720px) {
-      .delivery-form-grid { grid-template-columns: 1fr 1fr; }
-      .delivery-form-grid .btn-add { grid-column: span 2; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div class="title-wrap">
-        <h1>범희 &amp; 설빈 공유 가계부</h1>
-        <div class="status-badge">
-          <span class="dot" id="statusDot"></span>
-          <span id="statusText">로컬 테스트 모드 (Firebase 연결 전)</span>
-        </div>
-      </div>
-      <div class="header-actions">
-        <div class="month-picker">
-          <span style="font-size:0.82rem;color:var(--muted);">조회 월</span>
-          <input type="month" id="monthFilter" />
-        </div>
-        <button class="nav-btn delivery-link" id="toggleViewBtn" onclick="toggleView()">
-          🛵 월별 배달 달력
-        </button>
-      </div>
-    </header>
-
-    <!-- ===================================================================
-         [VIEW 1] 메인 가계부 화면
-         =================================================================== -->
-    <main id="budgetView" class="view active">
-      <!-- 상단 요약 -->
-      <section class="summary-grid">
-        <div class="summary-card">
-          <div class="label">총 소득</div>
-          <div class="value c-income" id="sumIncome">0원</div>
-        </div>
-        <div class="summary-card">
-          <div class="label">총 지출</div>
-          <div class="value c-expense" id="sumExpense">0원</div>
-        </div>
-        <div class="summary-card">
-          <div class="label">총 저축 (선택 월)</div>
-          <div class="value c-saving" id="sumSaving">0원</div>
-          <div class="sub-meta">
-            <span>27년 1월~ 누적</span>
-            <strong id="cumSavingTotal">0원</strong>
-          </div>
-        </div>
-        <div class="summary-card">
-          <div class="label">남은 잔액 (소득-지출-저축)</div>
-          <div class="value" id="sumBalance">0원</div>
-        </div>
-      </section>
-
-      <!-- 월별 트렌드 그래프 -->
-      <section class="panel">
-        <div class="panel-head">
-          <h2>월별 소득 · 지출 · 저축 트렌드 (최근 6개월)</h2>
-          <span class="hint">조회 월 기준으로 이전 5개월~당월 추이를 비교합니다.</span>
-        </div>
-        <div class="chart-box">
-          <canvas id="trendChart"></canvas>
-        </div>
-      </section>
-
-      <!-- 입력 폼 -->
-      <section class="panel">
-        <h2>내역 추가</h2>
-        <form id="entryForm" class="form-grid">
-          <label class="field">
-            구분
-            <select id="typeSelect">
-              <option value="income">소득</option>
-              <option value="expense">지출</option>
-              <option value="saving">저축</option>
-            </select>
-          </label>
-          <label class="field">
-            항목
-            <select id="categorySelect"></select>
-          </label>
-          <label class="field">
-            날짜
-            <input type="date" id="dateInput" required />
-          </label>
-          <label class="field">
-            금액 (원)
-            <input type="number" id="amountInput" placeholder="예: 50000" min="0" required />
-          </label>
-          <label class="field">
-            메모 (선택)
-            <input type="text" id="memoInput" placeholder="간단한 내용" />
-          </label>
-          <button type="submit" class="btn-add">추가</button>
-        </form>
-      </section>
-
-      <!-- 구분별 상세 합계 -->
-      <section class="breakdown-grid">
-        <div class="breakdown-card">
-          <h3><span>소득 항목별</span><span class="c-income" id="bdIncomeTotal">0원</span></h3>
-          <div id="bdIncome"></div>
-        </div>
-        <div class="breakdown-card">
-          <h3><span>지출 항목별</span><span class="c-expense" id="bdExpenseTotal">0원</span></h3>
-          <div id="bdExpense"></div>
-        </div>
-        <div class="breakdown-card">
-          <h3><span>저축 항목별</span><span class="c-saving" id="bdSavingTotal">0원</span></h3>
-          <div id="bdSaving"></div>
-        </div>
-      </section>
-
-      <!-- 상세 내역 테이블 -->
-      <section class="panel">
-        <h2>상세 내역</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>날짜</th>
-                <th>구분</th>
-                <th>항목</th>
-                <th>메모</th>
-                <th class="num">금액</th>
-                <th class="num">관리</th>
-              </tr>
-            </thead>
-            <tbody id="entryList"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-
-    <!-- ===================================================================
-         [VIEW 2] 월별 배달음식 달력 화면
-         =================================================================== -->
-    <main id="deliveryView" class="view">
-      <section class="delivery-stats">
-        <div class="summary-card">
-          <div class="label">이번 달 배달음식 총 소비</div>
-          <div class="value c-delivery" id="delMonthTotal">0원</div>
-        </div>
-        <div class="summary-card">
-          <div class="label">이번 달 주문 횟수</div>
-          <div class="value" id="delMonthCount">0회</div>
-        </div>
-        <div class="summary-card">
-          <div class="label">1회 평균 주문 금액</div>
-          <div class="value" id="delMonthAvg">0원</div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <h2 id="calTitle">월별 배달 달력</h2>
-          <span class="hint">날짜를 클릭하면 아래 입력 폼에 해당 날짜가 선택됩니다.</span>
-        </div>
-        <div class="cal-weekdays">
-          <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-      </section>
-
-      <section class="panel">
-        <h2>배달음식 주문 내역 추가</h2>
-        <form id="deliveryForm" class="delivery-form-grid">
-          <label class="field">
-            주문 날짜
-            <input type="date" id="delDateInput" required />
-          </label>
-          <label class="field">
-            메뉴 / 가게 이름
-            <input type="text" id="delMenuInput" placeholder="예: 치킨 (교촌), 마라탕 등" required />
-          </label>
-          <label class="field">
-            결제 금액 (원)
-            <input type="number" id="delAmountInput" placeholder="예: 24000" min="0" required />
-          </label>
-          <button type="submit" class="btn-add orange">배달 추가</button>
-        </form>
-      </section>
-
-      <section class="panel">
-        <h2>이번 달 배달 주문 이력</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>날짜</th>
-                <th>메뉴 / 가게</th>
-                <th class="num">금액</th>
-                <th class="num">관리</th>
-              </tr>
-            </thead>
-            <tbody id="deliveryList"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script type="module">
-    // =========================================================================
-    // [1] Firebase 설정 (본인 Firebase 프로젝트의 firebaseConfig를 붙여넣으세요!)
-    // =========================================================================
-    const firebaseConfig = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
-
-    const CATEGORY_MAP = {
-      income: ["범희월급", "설빈월급", "상여금", "추가 소득"],
-      expense: [
-        "신용카드 - 삼성카드",
-        "신용카드 - 신한카드",
-        "신용카드 - 공무원카드",
-        "주택담보대출금",
-        "신용대출이자",
-        "부모님용돈"
-      ],
-      saving: ["주택청약", "주식투자", "예적금"]
-    };
-    const TYPE_LABEL = { income: "소득", expense: "지출", saving: "저축" };
-    const CUM_SAVING_START = "2027-01-01"; // 27년 1월부터 누적액 카운트
-
-    const USE_FIREBASE = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
-    const STORAGE_KEY_BUDGET = "shared_budget_entries_v2";
-    const STORAGE_KEY_DELIVERY = "shared_budget_deliveries_v2";
-
-    let entries = [];
-    let deliveries = [];
-    let currentView = "budget";
-    let trendChart = null;
-    let db = null;
-    let ops = null;
-
-    // DOM 요소
-    const statusDot = document.getElementById("statusDot");
-    const statusText = document.getElementById("statusText");
-    const monthFilter = document.getElementById("monthFilter");
-    const toggleViewBtn = document.getElementById("toggleViewBtn");
-    const budgetView = document.getElementById("budgetView");
-    const deliveryView = document.getElementById("deliveryView");
-
-    const typeSelect = document.getElementById("typeSelect");
-    const categorySelect = document.getElementById("categorySelect");
-    const dateInput = document.getElementById("dateInput");
-    const amountInput = document.getElementById("amountInput");
-    const memoInput = document.getElementById("memoInput");
-    const entryForm = document.getElementById("entryForm");
-    const entryList = document.getElementById("entryList");
-
-    const delDateInput = document.getElementById("delDateInput");
-    const delMenuInput = document.getElementById("delMenuInput");
-    const delAmountInput = document.getElementById("delAmountInput");
-    const deliveryForm = document.getElementById("deliveryForm");
-    const deliveryList = document.getElementById("deliveryList");
-    const calGrid = document.getElementById("calGrid");
-    const calTitle = document.getElementById("calTitle");
-
-    // 초기 날짜 세팅 (오늘 기준)
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, "0");
-    const dd = String(today.getDate()).padStart(2, "0");
-    monthFilter.value = `${yyyy}-${mm}`;
-    dateInput.value = `${yyyy}-${mm}-${dd}`;
-    delDateInput.value = `${yyyy}-${mm}-${dd}`;
-
-    const formatWon = (n) => `${Number(n || 0).toLocaleString("ko-KR")}원`;
-
-    function updateCategoryOptions() {
-      const list = CATEGORY_MAP[typeSelect.value] || [];
-      categorySelect.innerHTML = list.map((name) => `<option value="${name}">${name}</option>`).join("");
-    }
-    typeSelect.addEventListener("change", updateCategoryOptions);
-    monthFilter.addEventListener("change", () => renderAll());
-    updateCategoryOptions();
-
-    // 뷰 전환 (가계부 <-> 월별 배달 달력)
-    window.toggleView = () => {
-      if (currentView === "budget") {
-        currentView = "delivery";
-        budgetView.classList.remove("active");
-        deliveryView.classList.add("active");
-        toggleViewBtn.textContent = "📊 가계부로 돌아가기";
-        toggleViewBtn.classList.remove("delivery-link");
-        renderDelivery();
-      } else {
-        currentView = "budget";
-        deliveryView.classList.remove("active");
-        budgetView.classList.add("active");
-        toggleViewBtn.textContent = "🛵 월별 배달 달력";
-        toggleViewBtn.classList.add("delivery-link");
-        renderBudget();
-      }
-    };
-
-    // 샘플 데이터 (최초 실행 시 화면 확인용)
-    function loadSampleIfEmpty() {
-      if (localStorage.getItem(STORAGE_KEY_BUDGET) === null) {
-        entries = [
-          { id: "s1", type: "income", category: "범희월급", date: `${yyyy}-${mm}-25`, amount: 3500000, memo: "정기 급여", createdAt: 1 },
-          { id: "s2", type: "income", category: "설빈월급", date: `${yyyy}-${mm}-25`, amount: 2800000, memo: "정기 급여", createdAt: 2 },
-          { id: "s3", type: "expense", category: "주택담보대출금", date: `${yyyy}-${mm}-15`, amount: 1100000, memo: "원리금", createdAt: 3 },
-          { id: "s4", type: "expense", category: "신용카드 - 삼성카드", date: `${yyyy}-${mm}-14`, amount: 650000, memo: "생활비", createdAt: 4 },
-          { id: "s5", type: "saving", category: "주식투자", date: "2027-01-05", amount: 500000, memo: "S&P500 적립", createdAt: 5 },
-          { id: "s6", type: "saving", category: "주택청약", date: "2027-01-10", amount: 100000, memo: "청약통장", createdAt: 6 }
-        ];
-        localStorage.setItem(STORAGE_KEY_BUDGET, JSON.stringify(entries));
-      } else {
-        try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY_BUDGET) || "[]"); } catch { entries = []; }
-      }
-
-      if (localStorage.getItem(STORAGE_KEY_DELIVERY) === null) {
-        deliveries = [
-          { id: "d1", date: `${yyyy}-${mm}-05`, menu: "교촌치킨 허니콤보", amount: 26000, createdAt: 1 },
-          { id: "d2", date: `${yyyy}-${mm}-12`, menu: "마라탕 + 꿔바로우", amount: 32000, createdAt: 2 }
-        ];
-        localStorage.setItem(STORAGE_KEY_DELIVERY, JSON.stringify(deliveries));
-      } else {
-        try { deliveries = JSON.parse(localStorage.getItem(STORAGE_KEY_DELIVERY) || "[]"); } catch { deliveries = []; }
-      }
-    }
-
-    // 데이터 저장소 초기화
-    async function initStore() {
-      if (USE_FIREBASE) {
-        try {
-          const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-          const { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } =
-            await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-
-          const app = initializeApp(firebaseConfig);
-          db = getFirestore(app);
-          ops = { collection, addDoc, deleteDoc, doc };
-
-          onSnapshot(query(collection(db, "budget_entries"), orderBy("date", "desc")), (snap) => {
-            entries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderAll();
-          });
-          onSnapshot(query(collection(db, "delivery_logs"), orderBy("date", "desc")), (snap) => {
-            deliveries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderDelivery();
-          });
-
-          statusDot.classList.add("live");
-          statusText.textContent = "Firebase 실시간 동기화 연결됨";
-          return;
-        } catch (err) {
-          console.error(err);
-          statusText.textContent = "Firebase 연결 오류 - 로컬 모드 전환";
-        }
-      }
-      loadSampleIfEmpty();
-      renderAll();
-    }
-
-    function saveLocalBudget() {
-      localStorage.setItem(STORAGE_KEY_BUDGET, JSON.stringify(entries));
-      renderAll();
-    }
-    function saveLocalDelivery() {
-      localStorage.setItem(STORAGE_KEY_DELIVERY, JSON.stringify(deliveries));
-      renderDelivery();
-    }
-
-    // 가계부 내역 추가/삭제
-    entryForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const amount = Number(amountInput.value);
-      if (!amount || amount <= 0) return;
-
-      const newEntry = {
-        type: typeSelect.value,
-        category: categorySelect.value,
-        date: dateInput.value,
-        amount,
-        memo: memoInput.value.trim(),
-        createdAt: Date.now()
-      };
-
-      if (USE_FIREBASE && db && ops) {
-        await ops.addDoc(ops.collection(db, "budget_entries"), newEntry);
-      } else {
-        entries.unshift({ id: `local_${Date.now()}`, ...newEntry });
-        saveLocalBudget();
-      }
-      amountInput.value = "";
-      memoInput.value = "";
-    });
-
-    window.deleteEntry = async (id) => {
-      if (!confirm("이 가계부 내역을 삭제할까요?")) return;
-      if (USE_FIREBASE && db && ops) {
-        await ops.deleteDoc(ops.doc(db, "budget_entries", id));
-      } else {
-        entries = entries.filter((item) => item.id !== id);
-        saveLocalBudget();
-      }
-    };
-
-    // 배달음식 추가/삭제
-    deliveryForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const amount = Number(delAmountInput.value);
-      const menu = delMenuInput.value.trim();
-      if (!amount || amount <= 0 || !menu) return;
-
-      const newLog = {
-        date: delDateInput.value,
-        menu,
-        amount,
-        createdAt: Date.now()
-      };
-
-      if (USE_FIREBASE && db && ops) {
-        await ops.addDoc(ops.collection(db, "delivery_logs"), newLog);
-      } else {
-        deliveries.unshift({ id: `del_${Date.now()}`, ...newLog });
-        saveLocalDelivery();
-      }
-      delMenuInput.value = "";
-      delAmountInput.value = "";
-    });
-
-    window.deleteDelivery = async (id) => {
-      if (!confirm("이 배달 내역을 삭제할까요?")) return;
-      if (USE_FIREBASE && db && ops) {
-        await ops.deleteDoc(ops.doc(db, "delivery_logs", id));
-      } else {
-        deliveries = deliveries.filter((d) => d.id !== id);
-        saveLocalDelivery();
-      }
-    };
-
-    window.selectCalDate = (dateStr) => {
-      delDateInput.value = dateStr;
-      renderDelivery();
-    };
-
-    function renderAll() {
-      renderBudget();
-      renderDelivery();
-    }
-
-    // 최근 6개월 라벨 생성
-    function getLast6Months(baseYm) {
-      const [y, m] = baseYm.split("-").map(Number);
-      const result = [];
-      for (let i = 5; i >= 0; i--) {
-        const d = new Date(y, m - 1 - i, 1);
-        result.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
-      }
-      return result;
-    }
-
-    // 가계부 & 트렌드 그래프 렌더링
-    function renderBudget() {
-      const targetMonth = monthFilter.value;
-      const filtered = entries
-        .filter((e) => (e.date || "").startsWith(targetMonth))
-        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
-
-      let sumIncome = 0, sumExpense = 0, sumSaving = 0;
-      const totalsByCat = {};
-
-      for (const item of filtered) {
-        const amt = Number(item.amount || 0);
-        if (item.type === "income") sumIncome += amt;
-        if (item.type === "expense") sumExpense += amt;
-        if (item.type === "saving") sumSaving += amt;
-        const key = `${item.type}::${item.category}`;
-        totalsByCat[key] = (totalsByCat[key] || 0) + amt;
-      }
-
-      // 2027년 1월 1일~ 누적 저축액 계산
-      const cumSaving = entries
-        .filter((e) => e.type === "saving" && (e.date || "") >= CUM_SAVING_START)
-        .reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
-
-      document.getElementById("sumIncome").textContent = formatWon(sumIncome);
-      document.getElementById("sumExpense").textContent = formatWon(sumExpense);
-      document.getElementById("sumSaving").textContent = formatWon(sumSaving);
-      document.getElementById("cumSavingTotal").textContent = formatWon(cumSaving);
-      document.getElementById("sumBalance").textContent = formatWon(sumIncome - sumExpense - sumSaving);
-
-      // 항목별 합계
-      document.getElementById("bdIncomeTotal").textContent = formatWon(sumIncome);
-      document.getElementById("bdIncome").innerHTML = CATEGORY_MAP.income
-        .map((c) => `<div class="bd-row"><span>${c}</span><span class="bd-val">${formatWon(totalsByCat[`income::${c}`])}</span></div>`)
-        .join("");
-
-      const cardSum =
-        (totalsByCat["expense::신용카드 - 삼성카드"] || 0) +
-        (totalsByCat["expense::신용카드 - 신한카드"] || 0) +
-        (totalsByCat["expense::신용카드 - 공무원카드"] || 0);
-
-      document.getElementById("bdExpenseTotal").textContent = formatWon(sumExpense);
-      document.getElementById("bdExpense").innerHTML = `
-        <div class="bd-row"><span>신용카드 (합계)</span><span class="bd-val">${formatWon(cardSum)}</span></div>
-        <div class="bd-row sub"><span>└ 삼성카드</span><span class="bd-val">${formatWon(totalsByCat["expense::신용카드 - 삼성카드"])}</span></div>
-        <div class="bd-row sub"><span>└ 신한카드</span><span class="bd-val">${formatWon(totalsByCat["expense::신용카드 - 신한카드"])}</span></div>
-        <div class="bd-row sub"><span>└ 공무원카드</span><span class="bd-val">${formatWon(totalsByCat["expense::신용카드 - 공무원카드"])}</span></div>
-        <div class="bd-row"><span>주택담보대출금</span><span class="bd-val">${formatWon(totalsByCat["expense::주택담보대출금"])}</span></div>
-        <div class="bd-row"><span>신용대출이자</span><span class="bd-val">${formatWon(totalsByCat["expense::신용대출이자"])}</span></div>
-        <div class="bd-row"><span>부모님용돈</span><span class="bd-val">${formatWon(totalsByCat["expense::부모님용돈"])}</span></div>
-      `;
-
-      document.getElementById("bdSavingTotal").textContent = formatWon(sumSaving);
-      document.getElementById("bdSaving").innerHTML = CATEGORY_MAP.saving
-        .map((c) => `<div class="bd-row"><span>${c}</span><span class="bd-val">${formatWon(totalsByCat[`saving::${c}`])}</span></div>`)
-        .join("");
-
-      // 상세 내역 테이블
-      if (filtered.length === 0) {
-        entryList.innerHTML = `<tr><td colspan="6" class="empty">선택한 월(${targetMonth})에 등록된 내역이 없습니다.</td></tr>`;
-      } else {
-        entryList.innerHTML = filtered.map((item) => `
-          <tr>
-            <td>${item.date}</td>
-            <td><span class="tag tag-${item.type}">${TYPE_LABEL[item.type]}</span></td>
-            <td>${item.category}</td>
-            <td style="color:var(--muted);">${item.memo || "-"}</td>
-            <td class="num" style="font-weight:600;">${formatWon(item.amount)}</td>
-            <td class="num"><button class="btn-del" onclick="deleteEntry('${item.id}')">삭제</button></td>
-          </tr>
-        `).join("");
-      }
-
-      // 트렌드 차트 그리기
-      const months = getLast6Months(targetMonth);
-      const incData = months.map((m) => entries.filter((e) => e.type === "income" && (e.date || "").startsWith(m)).reduce((a, b) => a + Number(b.amount || 0), 0));
-      const expData = months.map((m) => entries.filter((e) => e.type === "expense" && (e.date || "").startsWith(m)).reduce((a, b) => a + Number(b.amount || 0), 0));
-      const savData = months.map((m) => entries.filter((e) => e.type === "saving" && (e.date || "").startsWith(m)).reduce((a, b) => a + Number(b.amount || 0), 0));
-
-      const ctx = document.getElementById("trendChart").getContext("2d");
-      if (trendChart) trendChart.destroy();
-      trendChart = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels: months.map((m) => `${m.slice(2, 4)}.${m.slice(5)}`),
-          datasets: [
-            { label: "소득", data: incData, backgroundColor: "rgba(56, 211, 159, 0.85)", borderRadius: 6 },
-            { label: "지출", data: expData, backgroundColor: "rgba(255, 107, 122, 0.85)", borderRadius: 6 },
-            { label: "저축", data: savData, backgroundColor: "rgba(96, 165, 250, 0.85)", borderRadius: 6 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: "#e6eefc", font: { size: 12 } } },
-            tooltip: {
-              callbacks: {
-                label: (c) => `${c.dataset.label}: ${Number(c.raw).toLocaleString("ko-KR")}원`
-              }
-            }
-          },
-          scales: {
-            x: { ticks: { color: "#93a7c8" }, grid: { color: "rgba(36, 53, 84, 0.35)" } },
-            y: {
-              ticks: {
-                color: "#93a7c8",
-                callback: (v) => v >= 10000 ? `${(v / 10000).toLocaleString()}만` : v
-              },
-              grid: { color: "rgba(36, 53, 84, 0.45)" }
-            }
-          }
-        }
-      });
-    }
-
-    // 배달음식 달력 & 통계 렌더링
-    function renderDelivery() {
-      const targetMonth = monthFilter.value;
-      const [y, m] = targetMonth.split("-").map(Number);
-      calTitle.textContent = `${y}년 ${m}월 배달음식 달력`;
-
-      const monthLogs = deliveries
-        .filter((d) => (d.date || "").startsWith(targetMonth))
-        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
-
-      const total = monthLogs.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
-      const count = monthLogs.length;
-      const avg = count > 0 ? Math.round(total / count) : 0;
-
-      document.getElementById("delMonthTotal").textContent = formatWon(total);
-      document.getElementById("delMonthCount").textContent = `${count}회`;
-      document.getElementById("delMonthAvg").textContent = formatWon(avg);
-
-      // 날짜별 합계 매핑
-      const byDate = {};
-      for (const log of monthLogs) {
-        if (!byDate[log.date]) byDate[log.date] = { sum: 0, count: 0 };
-        byDate[log.date].sum += Number(log.amount || 0);
-        byDate[log.date].count += 1;
-      }
-
-      // 달력 셀 생성
-      const firstDay = new Date(y, m - 1, 1).getDay(); // 0=일 ~ 6=토
-      const lastDate = new Date(y, m, 0).getDate();
-      let cellsHtml = "";
-
-      for (let i = 0; i < firstDay; i++) {
-        cellsHtml += `<div class="cal-cell empty"></div>`;
-      }
-      for (let d = 1; d <= lastDate; d++) {
-        const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const dow = (firstDay + d - 1) % 7;
-        const cls = ["cal-cell"];
-        if (dow === 0) cls.push("sun");
-        if (dow === 6) cls.push("sat");
-        if (delDateInput.value === dateStr) cls.push("selected");
-
-        const info = byDate[dateStr];
-        cellsHtml += `
-          <div class="${cls.join(" ")}" onclick="selectCalDate('${dateStr}')">
-            <div class="cal-day">${d}</div>
-            ${info ? `<div><div class="cal-badge">${info.sum.toLocaleString("ko-KR")}</div><div class="cal-count">${info.count}건</div></div>` : ""}
-          </div>
-        `;
-      }
-      calGrid.innerHTML = cellsHtml;
-
-      // 배달 이력 테이블
-      if (monthLogs.length === 0) {
-        deliveryList.innerHTML = `<tr><td colspan="4" class="empty">이번 달 배달음식 주문 내역이 없습니다. 잘 아끼고 계세요!</td></tr>`;
-      } else {
-        deliveryList.innerHTML = monthLogs.map((log) => `
-          <tr>
-            <td>${log.date}</td>
-            <td>${log.menu}</td>
-            <td class="num c-delivery" style="font-weight:600;">${formatWon(log.amount)}</td>
-            <td class="num"><button class="btn-del" onclick="deleteDelivery('${log.id}')">삭제</button></td>
-          </tr>
-        `).join("");
-      }
-    }
-
-    initStore();
-  </script>
-</body>
-</html>
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0
