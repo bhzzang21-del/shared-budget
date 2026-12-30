@@ -119,6 +119,48 @@
     .nav-btn.logout { color: var(--muted); padding: 9px 12px; }
     .nav-btn.logout:hover { border-color: var(--expense); color: var(--expense); }
 
+    /* Warning Sign Banner */
+    #warningBanner {
+      display: none;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(245, 158, 11, 0.16));
+      border: 1px solid rgba(255, 107, 122, 0.7);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      color: #ffe4e6;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.15);
+    }
+    #warningBanner.show { display: flex; align-items: flex-start; gap: 12px; }
+    .warn-icon {
+      font-size: 1.5rem;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+    .warn-content h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fda4af;
+      margin-bottom: 4px;
+      letter-spacing: 0.01em;
+    }
+    .warn-content ul {
+      list-style: none;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #fff1f2;
+    }
+    .warn-content li::before {
+      content: "• ";
+      color: #fbbf24;
+      font-weight: 700;
+    }
+    .warn-ratios {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #fcd34d;
+      font-weight: 600;
+    }
+
     /* Views */
     .view { display: none; }
     .view.active { display: block; }
@@ -154,6 +196,10 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 16px; margin-bottom: 18px;
     }
+    .panel.editing {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
     .panel-head {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
@@ -171,8 +217,9 @@
     }
     @media (max-width: 840px) {
       .form-grid { grid-template-columns: 1fr 1fr; }
-      .form-grid .btn-add { grid-column: span 2; }
+      .form-grid .form-actions { grid-column: span 2; }
     }
+    .form-actions { display: flex; gap: 6px; }
     label.field { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--muted); }
     select, input[type="text"], input[type="number"], input[type="date"] {
       width: 100%; background: var(--card-2); border: 1px solid var(--border);
@@ -183,10 +230,17 @@
     .btn-add {
       background: var(--accent); color: #fff; border: none; border-radius: 8px;
       padding: 10px 18px; font-weight: 600; font-size: 0.9rem;
-      cursor: pointer; white-space: nowrap;
+      cursor: pointer; white-space: nowrap; flex: 1;
     }
     .btn-add:hover { filter: brightness(1.1); }
+    .btn-add.edit-mode { background: var(--warn); color: #0b1220; }
     .btn-add.orange { background: #ea580c; }
+    .btn-cancel {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-cancel:hover { color: var(--text); border-color: var(--muted); }
 
     /* Breakdown */
     .breakdown-grid {
@@ -216,10 +270,12 @@
     .tag-income { background: rgba(56, 211, 159, 0.14); color: var(--income); }
     .tag-expense { background: rgba(255, 107, 122, 0.14); color: var(--expense); }
     .tag-saving { background: rgba(96, 165, 250, 0.14); color: var(--saving); }
-    .btn-del {
+    .action-group { display: inline-flex; gap: 5px; }
+    .btn-edit, .btn-del {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
       border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;
     }
+    .btn-edit:hover { border-color: var(--warn); color: #fcd34d; }
     .btn-del:hover { border-color: var(--expense); color: var(--expense); }
     .empty { text-align: center; color: var(--muted); padding: 26px 0; font-size: 0.9rem; }
 
@@ -320,6 +376,16 @@
 
     <!-- [VIEW 1] 메인 가계부 화면 -->
     <main id="budgetView" class="view active">
+      <!-- Warning Sign Banner -->
+      <section id="warningBanner" role="alert">
+        <div class="warn-icon">⚠️</div>
+        <div class="warn-content">
+          <h3>WARNING SIGN — 지출을 줄이고 저축을 늘려야 해요!</h3>
+          <ul id="warningList"></ul>
+          <div class="warn-ratios" id="warningRatios"></div>
+        </div>
+      </section>
+
       <section class="summary-grid">
         <div class="summary-card">
           <div class="label">총 소득</div>
@@ -328,6 +394,10 @@
         <div class="summary-card">
           <div class="label">총 지출</div>
           <div class="value c-expense" id="sumExpense">0원</div>
+          <div class="sub-meta">
+            <span>소득 대비</span>
+            <strong id="expenseRatioText" style="color:#fda4af;">0.0%</strong>
+          </div>
         </div>
         <div class="summary-card">
           <div class="label">총 저축 (선택 월)</div>
@@ -340,6 +410,10 @@
         <div class="summary-card">
           <div class="label">남은 잔액 (소득-지출-저축)</div>
           <div class="value" id="sumBalance">0원</div>
+          <div class="sub-meta">
+            <span>저축률</span>
+            <strong id="savingRatioText">0.0%</strong>
+          </div>
         </div>
       </section>
 
@@ -353,8 +427,11 @@
         </div>
       </section>
 
-      <section class="panel">
-        <h2>내역 추가</h2>
+      <section class="panel" id="formPanel">
+        <div class="panel-head">
+          <h2 id="formTitle">내역 추가</h2>
+          <span class="hint" id="formHint" style="display:none;color:#fcd34d;">기존 내역을 수정 중입니다. 완료 후 '수정 저장'을 눌러주세요.</span>
+        </div>
         <form id="entryForm" class="form-grid">
           <label class="field">
             구분
@@ -380,7 +457,10 @@
             메모 (선택)
             <input type="text" id="memoInput" placeholder="간단한 내용" />
           </label>
-          <button type="submit" class="btn-add">추가</button>
+          <div class="form-actions">
+            <button type="submit" class="btn-add" id="submitBtn">추가</button>
+            <button type="button" class="btn-cancel" id="cancelEditBtn" style="display:none;">취소</button>
+          </div>
         </form>
       </section>
 
@@ -491,7 +571,7 @@
       getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -509,14 +589,17 @@
     const provider = new GoogleAuthProvider();
 
     const CATEGORY_MAP = {
-      income: ["범희월급", "설빈월급", "상여금", "추가 소득"],
+      income: ["범희월급", "설빈월급", "지후월급", "상여금", "추가 소득"],
       expense: [
         "신용카드 - 삼성카드",
         "신용카드 - 신한카드",
-        "신용카드 - 공무원카드",
+        "신용카드 - 현대카드",
         "주택담보대출금",
         "신용대출이자",
-        "부모님용돈"
+        "부모님용돈",
+        "통신요금",
+        "세금납부",
+        "현금지출"
       ],
       saving: ["주택청약", "주식투자", "예적금"]
     };
@@ -529,6 +612,7 @@
     let trendChart = null;
     let unsubBudget = null;
     let unsubDelivery = null;
+    let editingId = null;
 
     // DOM 요소
     const authGate = document.getElementById("authGate");
@@ -544,6 +628,16 @@
     const toggleViewBtn = document.getElementById("toggleViewBtn");
     const budgetView = document.getElementById("budgetView");
     const deliveryView = document.getElementById("deliveryView");
+
+    const warningBanner = document.getElementById("warningBanner");
+    const warningList = document.getElementById("warningList");
+    const warningRatios = document.getElementById("warningRatios");
+
+    const formPanel = document.getElementById("formPanel");
+    const formTitle = document.getElementById("formTitle");
+    const formHint = document.getElementById("formHint");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
 
     const typeSelect = document.getElementById("typeSelect");
     const categorySelect = document.getElementById("categorySelect");
@@ -571,13 +665,53 @@
 
     const formatWon = (n) => `${Number(n || 0).toLocaleString("ko-KR")}원`;
 
-    function updateCategoryOptions() {
+    function updateCategoryOptions(selectedValue) {
       const list = CATEGORY_MAP[typeSelect.value] || [];
       categorySelect.innerHTML = list.map((name) => `<option value="${name}">${name}</option>`).join("");
+      if (selectedValue && list.includes(selectedValue)) {
+        categorySelect.value = selectedValue;
+      }
     }
-    typeSelect.addEventListener("change", updateCategoryOptions);
+    typeSelect.addEventListener("change", () => updateCategoryOptions());
     monthFilter.addEventListener("change", () => renderAll());
     updateCategoryOptions();
+
+    // 수정 모드 해제
+    function resetEditMode() {
+      editingId = null;
+      formPanel.classList.remove("editing");
+      formTitle.textContent = "내역 추가";
+      formHint.style.display = "none";
+      submitBtn.textContent = "추가";
+      submitBtn.classList.remove("edit-mode");
+      cancelEditBtn.style.display = "none";
+      amountInput.value = "";
+      memoInput.value = "";
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+    cancelEditBtn.addEventListener("click", resetEditMode);
+
+    // 수정 버튼 클릭 시 폼에 데이터 채우기
+    window.editEntry = (id) => {
+      const item = entries.find((e) => e.id === id);
+      if (!item) return;
+
+      editingId = id;
+      typeSelect.value = item.type;
+      updateCategoryOptions(item.category);
+      dateInput.value = item.date || `${yyyy}-${mm}-${dd}`;
+      amountInput.value = item.amount || "";
+      memoInput.value = item.memo || "";
+
+      formPanel.classList.add("editing");
+      formTitle.textContent = "내역 수정";
+      formHint.style.display = "inline";
+      submitBtn.textContent = "수정 저장";
+      submitBtn.classList.add("edit-mode");
+      cancelEditBtn.style.display = "inline-block";
+
+      formPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
 
     // 로그인 / 로그아웃
     loginBtn.addEventListener("click", async () => {
@@ -659,27 +793,39 @@
       }
     };
 
-    // 가계부 추가 / 삭제
+    // 가계부 추가 / 수정 저장
     entryForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const amount = Number(amountInput.value);
       if (!amount || amount <= 0) return;
 
-      await addDoc(collection(db, "budget_entries"), {
+      const payload = {
         type: typeSelect.value,
         category: categorySelect.value,
         date: dateInput.value,
         amount,
-        memo: memoInput.value.trim(),
-        createdAt: Date.now()
-      });
+        memo: memoInput.value.trim()
+      };
 
-      amountInput.value = "";
-      memoInput.value = "";
+      if (editingId) {
+        await updateDoc(doc(db, "budget_entries", editingId), {
+          ...payload,
+          updatedAt: Date.now()
+        });
+        resetEditMode();
+      } else {
+        await addDoc(collection(db, "budget_entries"), {
+          ...payload,
+          createdAt: Date.now()
+        });
+        amountInput.value = "";
+        memoInput.value = "";
+      }
     });
 
     window.deleteEntry = async (id) => {
       if (!confirm("이 가계부 내역을 삭제할까요?")) return;
+      if (editingId === id) resetEditMode();
       await deleteDoc(doc(db, "budget_entries", id));
     };
 
@@ -744,15 +890,39 @@
         totalsByCat[key] = (totalsByCat[key] || 0) + amt;
       }
 
+      const expenseRatio = sumIncome > 0 ? (sumExpense / sumIncome) * 100 : 0;
+      const savingRatio = sumIncome > 0 ? (sumSaving / sumIncome) * 100 : 0;
+
+      // WARNING SIGN 체크 (소득이 있는 경우에만 비율 판정)
+      const warnings = [];
+      if (sumIncome > 0) {
+        if (expenseRatio >= 50) {
+          warnings.push(`소득 대비 지출이 ${expenseRatio.toFixed(1)}%로 기준(50% 이상)을 넘었습니다. 소비를 줄여보세요.`);
+        }
+        if (savingRatio <= 30) {
+          warnings.push(`소득 대비 저축이 ${savingRatio.toFixed(1)}%로 기준(30% 이하)에 미달합니다. 저축을 더 늘려보세요.`);
+        }
+      }
+
+      if (warnings.length > 0) {
+        warningList.innerHTML = warnings.map((w) => `<li>${w}</li>`).join("");
+        warningRatios.textContent = `현재 ${targetMonth} 기준 — 지출 비율 ${expenseRatio.toFixed(1)}% / 저축 비율 ${savingRatio.toFixed(1)}%`;
+        warningBanner.classList.add("show");
+      } else {
+        warningBanner.classList.remove("show");
+      }
+
       const cumSaving = entries
         .filter((e) => e.type === "saving" && (e.date || "") >= CUM_SAVING_START)
         .reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
 
       document.getElementById("sumIncome").textContent = formatWon(sumIncome);
       document.getElementById("sumExpense").textContent = formatWon(sumExpense);
+      document.getElementById("expenseRatioText").textContent = `${expenseRatio.toFixed(1)}%`;
       document.getElementById("sumSaving").textContent = formatWon(sumSaving);
       document.getElementById("cumSavingTotal").textContent = formatWon(cumSaving);
       document.getElementById("sumBalance").textContent = formatWon(sumIncome - sumExpense - sumSaving);
+      document.getElementById("savingRatioText").textContent = `${savingRatio.toFixed(1)}%`;
 
       document.getElementById("bdIncomeTotal").textContent = formatWon(sumIncome);
       document.getElementById("bdIncome").innerHTML = CATEGORY_MAP.income
@@ -762,17 +932,20 @@
       const cardSum =
         (totalsByCat["expense::신용카드 - 삼성카드"] || 0) +
         (totalsByCat["expense::신용카드 - 신한카드"] || 0) +
-        (totalsByCat["expense::신용카드 - 공무원카드"] || 0);
+        (totalsByCat["expense::신용카드 - 현대카드"] || 0);
 
       document.getElementById("bdExpenseTotal").textContent = formatWon(sumExpense);
       document.getElementById("bdExpense").innerHTML = `
         <div class="bd-row"><span>신용카드 (합계)</span><span class="bd-val">${formatWon(cardSum)}</span></div>
         <div class="bd-row sub"><span>└ 삼성카드</span><span class="bd-val">${formatWon(totalsByCat["expense::신용카드 - 삼성카드"])}</span></div>
         <div class="bd-row sub"><span>└ 신한카드</span><span class="bd-val">${formatWon(totalsByCat["expense::신용카드 - 신한카드"])}</span></div>
-        <div class="bd-row sub"><span>└ 공무원카드</span><span class="bd-val">${formatWon(totalsByCat["expense::신용카드 - 공무원카드"])}</span></div>
+        <div class="bd-row sub"><span>└ 현대카드</span><span class="bd-val">${formatWon(totalsByCat["expense::신용카드 - 현대카드"])}</span></div>
         <div class="bd-row"><span>주택담보대출금</span><span class="bd-val">${formatWon(totalsByCat["expense::주택담보대출금"])}</span></div>
         <div class="bd-row"><span>신용대출이자</span><span class="bd-val">${formatWon(totalsByCat["expense::신용대출이자"])}</span></div>
         <div class="bd-row"><span>부모님용돈</span><span class="bd-val">${formatWon(totalsByCat["expense::부모님용돈"])}</span></div>
+        <div class="bd-row"><span>통신요금</span><span class="bd-val">${formatWon(totalsByCat["expense::통신요금"])}</span></div>
+        <div class="bd-row"><span>세금납부</span><span class="bd-val">${formatWon(totalsByCat["expense::세금납부"])}</span></div>
+        <div class="bd-row"><span>현금지출</span><span class="bd-val">${formatWon(totalsByCat["expense::현금지출"])}</span></div>
       `;
 
       document.getElementById("bdSavingTotal").textContent = formatWon(sumSaving);
@@ -790,7 +963,12 @@
             <td>${item.category}</td>
             <td style="color:var(--muted);">${item.memo || "-"}</td>
             <td class="num" style="font-weight:600;">${formatWon(item.amount)}</td>
-            <td class="num"><button class="btn-del" onclick="deleteEntry('${item.id}')">삭제</button></td>
+            <td class="num">
+              <div class="action-group">
+                <button class="btn-edit" onclick="editEntry('${item.id}')">수정</button>
+                <button class="btn-del" onclick="deleteEntry('${item.id}')">삭제</button>
+              </div>
+            </td>
           </tr>
         `).join("");
       }
