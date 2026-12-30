@@ -30,7 +30,7 @@
       padding: 20px 14px 60px;
     }
 
-    .container { max-width: 1040px; margin: 0 auto; }
+    .container { max-width: 1080px; margin: 0 auto; }
 
     /* Auth Gate (로그인 화면) */
     #authGate {
@@ -218,25 +218,33 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Summary Cards */
+    /* Summary Cards (5 columns including Net Worth) */
     .summary-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(5, 1fr);
       gap: 12px; margin-bottom: 18px;
     }
-    @media (max-width: 760px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 960px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .summary-card.net-worth-card { grid-column: span 2; }
+    }
     .summary-card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px 16px;
     }
+    .summary-card.net-worth-card {
+      border-color: rgba(96, 165, 250, 0.45);
+      background: linear-gradient(180deg, rgba(25, 42, 74, 0.72) 0%, var(--card) 100%);
+    }
     .summary-card .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
     .summary-card .value {
-      font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums;
+      font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums;
     }
     .summary-card .sub-meta {
       margin-top: 6px; padding-top: 6px;
       border-top: 1px dashed var(--border);
-      font-size: 0.76rem; color: var(--muted);
+      font-size: 0.75rem; color: var(--muted);
       display: flex; justify-content: space-between; align-items: center;
+      gap: 6px;
     }
     .sub-meta strong { color: #93c5fd; font-variant-numeric: tabular-nums; }
     .c-income { color: var(--income); }
@@ -260,13 +268,60 @@
     .panel h2 { font-size: 1rem; color: var(--text); }
     .panel .hint { font-size: 0.78rem; color: var(--muted); }
 
-    /* Loan Balance Grid */
+    /* Stock Assets Panel */
+    .stock-panel {
+      border-color: rgba(56, 211, 159, 0.4);
+      background: linear-gradient(180deg, rgba(16, 40, 38, 0.55) 0%, var(--card) 100%);
+    }
+    .stock-total-badge {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(56, 211, 159, 0.14);
+      border: 1px solid rgba(56, 211, 159, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .stock-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .stock-grid { grid-template-columns: 1fr; }
+    }
+    .stock-item {
+      background: rgba(16, 46, 42, 0.45);
+      border: 1px solid rgba(56, 211, 159, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stock-item-label {
+      font-size: 0.84rem;
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+
+    /* Loan Balance Grid (Red Highlight) */
+    .loan-panel {
+      border: 1.5px solid rgba(255, 77, 109, 0.75);
+      background: linear-gradient(180deg, rgba(64, 16, 26, 0.65) 0%, rgba(28, 12, 20, 0.92) 100%);
+      box-shadow: 0 0 20px rgba(255, 77, 109, 0.12);
+    }
+    .loan-panel h2 { color: #fda4af; }
     .loan-total-badge {
       font-size: 0.86rem;
       font-weight: 700;
-      color: #fda4af;
-      background: rgba(255, 107, 122, 0.12);
-      border: 1px solid rgba(255, 107, 122, 0.35);
+      color: #ffe4e6;
+      background: rgba(255, 42, 77, 0.25);
+      border: 1px solid rgba(255, 77, 109, 0.75);
       padding: 4px 12px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
@@ -280,8 +335,8 @@
       .loan-grid { grid-template-columns: 1fr; }
     }
     .loan-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
+      background: rgba(74, 16, 28, 0.6);
+      border: 1.5px solid rgba(255, 77, 109, 0.65);
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
@@ -290,9 +345,42 @@
     }
     .loan-item-label {
       font-size: 0.84rem;
-      color: var(--muted);
-      font-weight: 600;
+      color: #fecdd3;
+      font-weight: 700;
     }
+    .loan-item input {
+      background: rgba(34, 9, 16, 0.85);
+      border-color: rgba(255, 107, 122, 0.55);
+      color: #fff1f2;
+    }
+    .loan-item input:focus {
+      border-color: #ff4d6d;
+    }
+    .btn-save-loan {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-save-loan:hover { filter: brightness(1.1); }
+    .btn-save-stock {
+      background: #10b981;
+      color: #062118;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-save-stock:hover { filter: brightness(1.1); }
+
     .loan-input-row {
       display: flex;
       gap: 8px;
@@ -304,18 +392,6 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
-    .btn-save-loan {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-save-loan:hover { filter: brightness(1.1); }
     .loan-saved-msg {
       font-size: 0.74rem;
       color: var(--income);
@@ -449,7 +525,7 @@
   </style>
 </head>
 <body>
-  <!-- 전체 화면 빨간 네온 WARNING SIGN 오버레이 (처음 가계부 열었을 때 2초간 표시) -->
+  <!-- 전체 화면 빨간 네온 WARNING SIGN 오버레이 (처음 가계부 열었을 때 3초간 표시) -->
   <div id="warningOverlay" role="alertdialog" aria-live="assertive" onclick="hideWarningOverlay()">
     <div class="neon-warning-box">
       <div class="neon-bang">!</div>
@@ -531,10 +607,60 @@
             <strong id="savingRatioText">0.0%</strong>
           </div>
         </div>
+        <div class="summary-card net-worth-card">
+          <div class="label">순자산 (주식 - 대출)</div>
+          <div class="value" id="netWorthValue">0원</div>
+          <div class="sub-meta">
+            <span>주식 - 대출</span>
+            <strong id="netWorthBreakdown" style="color:var(--muted);font-weight:600;">0원 / 0원</strong>
+          </div>
+        </div>
       </section>
 
-      <!-- 대출 잔여금 섹션 (트렌드 그래프 위) -->
-      <section class="panel">
+      <!-- 주식계좌 자산 섹션 (대출 잔여금 위) -->
+      <section class="panel stock-panel">
+        <div class="panel-head">
+          <h2>주식계좌 자산</h2>
+          <span class="stock-total-badge" id="stockTotalBadge">총 자산: 0원</span>
+        </div>
+        <div class="stock-grid">
+          <div class="stock-item">
+            <div class="stock-item-label">국내주식</div>
+            <div class="loan-input-row">
+              <input type="number" id="stockDomestic" min="0" placeholder="금액 (원)" />
+              <button type="button" class="btn-save-stock" onclick="saveStock('domestic')">수정</button>
+            </div>
+            <div class="loan-saved-msg" id="stockMsgDomestic"></div>
+          </div>
+          <div class="stock-item">
+            <div class="stock-item-label">해외주식</div>
+            <div class="loan-input-row">
+              <input type="number" id="stockOverseas" min="0" placeholder="금액 (원)" />
+              <button type="button" class="btn-save-stock" onclick="saveStock('overseas')">수정</button>
+            </div>
+            <div class="loan-saved-msg" id="stockMsgOverseas"></div>
+          </div>
+          <div class="stock-item">
+            <div class="stock-item-label">개인연금</div>
+            <div class="loan-input-row">
+              <input type="number" id="stockPersonalPension" min="0" placeholder="금액 (원)" />
+              <button type="button" class="btn-save-stock" onclick="saveStock('personalPension')">수정</button>
+            </div>
+            <div class="loan-saved-msg" id="stockMsgPersonalPension"></div>
+          </div>
+          <div class="stock-item">
+            <div class="stock-item-label">퇴직연금</div>
+            <div class="loan-input-row">
+              <input type="number" id="stockRetirementPension" min="0" placeholder="금액 (원)" />
+              <button type="button" class="btn-save-stock" onclick="saveStock('retirementPension')">수정</button>
+            </div>
+            <div class="loan-saved-msg" id="stockMsgRetirementPension"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 대출 잔여금 섹션 (빨간색 강조, 트렌드 그래프 위) -->
+      <section class="panel loan-panel">
         <div class="panel-head">
           <h2>대출 잔여금</h2>
           <span class="loan-total-badge" id="loanTotalBadge">총 잔여금: 0원</span>
@@ -544,7 +670,7 @@
             <div class="loan-item-label">주택담보대출 잔여금</div>
             <div class="loan-input-row">
               <input type="number" id="loanMortgage" min="0" placeholder="금액 (원)" />
-              <button type="button" class="btn-save-loan" onclick="saveLoan('mortgage')">저장</button>
+              <button type="button" class="btn-save-loan" onclick="saveLoan('mortgage')">수정</button>
             </div>
             <div class="loan-saved-msg" id="loanMsgMortgage"></div>
           </div>
@@ -552,7 +678,7 @@
             <div class="loan-item-label">범희 신용대출 잔여금</div>
             <div class="loan-input-row">
               <input type="number" id="loanBeomhee" min="0" placeholder="금액 (원)" />
-              <button type="button" class="btn-save-loan" onclick="saveLoan('beomhee')">저장</button>
+              <button type="button" class="btn-save-loan" onclick="saveLoan('beomhee')">수정</button>
             </div>
             <div class="loan-saved-msg" id="loanMsgBeomhee"></div>
           </div>
@@ -560,7 +686,7 @@
             <div class="loan-item-label">설빈 신용대출 잔여금</div>
             <div class="loan-input-row">
               <input type="number" id="loanSeolbin" min="0" placeholder="금액 (원)" />
-              <button type="button" class="btn-save-loan" onclick="saveLoan('seolbin')">저장</button>
+              <button type="button" class="btn-save-loan" onclick="saveLoan('seolbin')">수정</button>
             </div>
             <div class="loan-saved-msg" id="loanMsgSeolbin"></div>
           </div>
@@ -758,11 +884,13 @@
 
     let entries = [];
     let deliveries = [];
+    let stockAssets = { domestic: 0, overseas: 0, personalPension: 0, retirementPension: 0 };
     let loanBalances = { mortgage: 0, beomhee: 0, seolbin: 0 };
     let currentView = "budget";
     let trendChart = null;
     let unsubBudget = null;
     let unsubDelivery = null;
+    let unsubStocks = null;
     let unsubLoans = null;
     let editingId = null;
 
@@ -788,6 +916,15 @@
     const warningOverlay = document.getElementById("warningOverlay");
     const warningList = document.getElementById("warningList");
     const warningRatios = document.getElementById("warningRatios");
+
+    const netWorthValue = document.getElementById("netWorthValue");
+    const netWorthBreakdown = document.getElementById("netWorthBreakdown");
+
+    const stockDomestic = document.getElementById("stockDomestic");
+    const stockOverseas = document.getElementById("stockOverseas");
+    const stockPersonalPension = document.getElementById("stockPersonalPension");
+    const stockRetirementPension = document.getElementById("stockRetirementPension");
+    const stockTotalBadge = document.getElementById("stockTotalBadge");
 
     const loanMortgage = document.getElementById("loanMortgage");
     const loanBeomhee = document.getElementById("loanBeomhee");
@@ -825,6 +962,12 @@
     delDateInput.value = `${yyyy}-${mm}-${dd}`;
 
     const formatWon = (n) => `${Number(n || 0).toLocaleString("ko-KR")}원`;
+    const formatCompact = (n) => {
+      const abs = Math.abs(n);
+      if (abs >= 100000000) return `${(n / 100000000).toFixed(1)}억`;
+      if (abs >= 10000) return `${Math.round(n / 10000).toLocaleString("ko-KR")}만`;
+      return `${Number(n || 0).toLocaleString("ko-KR")}원`;
+    };
 
     window.hideWarningOverlay = () => {
       if (warningTimer) { clearTimeout(warningTimer); warningTimer = null; }
@@ -842,7 +985,7 @@
       if (warningTimer) clearTimeout(warningTimer);
       warningTimer = setTimeout(() => {
         window.hideWarningOverlay();
-      }, 2000);
+      }, 3000);
     }
 
     function updateCategoryOptions(selectedValue) {
@@ -856,6 +999,66 @@
     monthFilter.addEventListener("change", () => renderAll());
     updateCategoryOptions();
 
+    // 순자산 계산 및 렌더링 (주식계좌 자산 총액 - 대출 잔여금 총액)
+    function renderNetWorth() {
+      const stockTotal =
+        Number(stockAssets.domestic || 0) +
+        Number(stockAssets.overseas || 0) +
+        Number(stockAssets.personalPension || 0) +
+        Number(stockAssets.retirementPension || 0);
+      const loanTotal =
+        Number(loanBalances.mortgage || 0) +
+        Number(loanBalances.beomhee || 0) +
+        Number(loanBalances.seolbin || 0);
+      const netWorth = stockTotal - loanTotal;
+
+      netWorthValue.textContent = formatWon(netWorth);
+      netWorthValue.classList.remove("c-income", "c-expense");
+      netWorthValue.classList.add(netWorth >= 0 ? "c-income" : "c-expense");
+      netWorthBreakdown.textContent = `${formatCompact(stockTotal)} - ${formatCompact(loanTotal)}`;
+    }
+
+    // 주식계좌 자산 렌더링 & 저장
+    function renderStocks() {
+      if (document.activeElement !== stockDomestic) stockDomestic.value = stockAssets.domestic || 0;
+      if (document.activeElement !== stockOverseas) stockOverseas.value = stockAssets.overseas || 0;
+      if (document.activeElement !== stockPersonalPension) stockPersonalPension.value = stockAssets.personalPension || 0;
+      if (document.activeElement !== stockRetirementPension) stockRetirementPension.value = stockAssets.retirementPension || 0;
+      const total =
+        Number(stockAssets.domestic || 0) +
+        Number(stockAssets.overseas || 0) +
+        Number(stockAssets.personalPension || 0) +
+        Number(stockAssets.retirementPension || 0);
+      stockTotalBadge.textContent = `총 자산: ${formatWon(total)}`;
+      renderNetWorth();
+    }
+
+    window.saveStock = async (key) => {
+      const inputMap = {
+        domestic: stockDomestic,
+        overseas: stockOverseas,
+        personalPension: stockPersonalPension,
+        retirementPension: stockRetirementPension
+      };
+      const msgMap = {
+        domestic: document.getElementById("stockMsgDomestic"),
+        overseas: document.getElementById("stockMsgOverseas"),
+        personalPension: document.getElementById("stockMsgPersonalPension"),
+        retirementPension: document.getElementById("stockMsgRetirementPension")
+      };
+      const val = Number(inputMap[key].value || 0);
+      if (val < 0) return;
+
+      await setDoc(doc(db, "stock_assets", "current"), {
+        [key]: val,
+        updatedAt: Date.now()
+      }, { merge: true });
+
+      const msgEl = msgMap[key];
+      msgEl.textContent = "수정됨";
+      setTimeout(() => { msgEl.textContent = ""; }, 1800);
+    };
+
     // 대출 잔여금 렌더링 & 저장
     function renderLoans() {
       if (document.activeElement !== loanMortgage) loanMortgage.value = loanBalances.mortgage || 0;
@@ -866,6 +1069,7 @@
         Number(loanBalances.beomhee || 0) +
         Number(loanBalances.seolbin || 0);
       loanTotalBadge.textContent = `총 잔여금: ${formatWon(total)}`;
+      renderNetWorth();
     }
 
     window.saveLoan = async (key) => {
@@ -888,7 +1092,7 @@
       }, { merge: true });
 
       const msgEl = msgMap[key];
-      msgEl.textContent = "저장됨";
+      msgEl.textContent = "수정됨";
       setTimeout(() => { msgEl.textContent = ""; }, 1800);
     };
 
@@ -969,6 +1173,23 @@
         (err) => console.error(err)
       );
 
+      unsubStocks = onSnapshot(
+        doc(db, "stock_assets", "current"),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            stockAssets = {
+              domestic: Number(data.domestic || 0),
+              overseas: Number(data.overseas || 0),
+              personalPension: Number(data.personalPension || 0),
+              retirementPension: Number(data.retirementPension || 0)
+            };
+          }
+          renderStocks();
+        },
+        (err) => console.error(err)
+      );
+
       unsubLoans = onSnapshot(
         doc(db, "loan_balances", "current"),
         (snap) => {
@@ -989,6 +1210,7 @@
     function stopListeners() {
       if (unsubBudget) { unsubBudget(); unsubBudget = null; }
       if (unsubDelivery) { unsubDelivery(); unsubDelivery = null; }
+      if (unsubStocks) { unsubStocks(); unsubStocks = null; }
       if (unsubLoans) { unsubLoans(); unsubLoans = null; }
     }
 
@@ -1003,6 +1225,7 @@
         stopListeners();
         entries = [];
         deliveries = [];
+        stockAssets = { domestic: 0, overseas: 0, personalPension: 0, retirementPension: 0 };
         loanBalances = { mortgage: 0, beomhee: 0, seolbin: 0 };
         appRoot.style.display = "none";
         authGate.style.display = "block";
@@ -1093,6 +1316,7 @@
     };
 
     function renderAll() {
+      renderStocks();
       renderLoans();
       renderBudget();
       renderDelivery();
@@ -1129,7 +1353,7 @@
       const expenseRatio = sumIncome > 0 ? (sumExpense / sumIncome) * 100 : 0;
       const savingRatio = sumIncome > 0 ? (sumSaving / sumIncome) * 100 : 0;
 
-      // WARNING SIGN 체크 (처음 가계부를 열었을 때 1회만, 2초간 표시)
+      // WARNING SIGN 체크 (처음 가계부를 열었을 때 1회만, 3초간 표시)
       if (!hasShownWarningOnLoad && entries.length > 0 && sumIncome > 0) {
         hasShownWarningOnLoad = true;
         const warnings = [];
