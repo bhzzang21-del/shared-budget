@@ -69,6 +69,101 @@
       min-height: 18px;
     }
 
+    /* Full-Screen Red Neon WARNING SIGN Overlay */
+    #warningOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(10, 4, 8, 0.88);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      cursor: pointer;
+    }
+    #warningOverlay.show {
+      display: flex;
+      opacity: 1;
+    }
+    #warningOverlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .neon-warning-box {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(28, 6, 12, 0.95);
+      border: 3px solid #ff2a4d;
+      border-radius: 24px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow:
+        0 0 18px rgba(255, 42, 77, 0.9),
+        0 0 48px rgba(255, 42, 77, 0.65),
+        inset 0 0 28px rgba(255, 42, 77, 0.28);
+      animation: neonPulse 0.65s infinite alternate;
+    }
+    @keyframes neonPulse {
+      from {
+        box-shadow:
+          0 0 14px rgba(255, 42, 77, 0.85),
+          0 0 36px rgba(255, 42, 77, 0.55),
+          inset 0 0 20px rgba(255, 42, 77, 0.2);
+      }
+      to {
+        box-shadow:
+          0 0 28px rgba(255, 42, 77, 1),
+          0 0 72px rgba(255, 42, 77, 0.9),
+          inset 0 0 40px rgba(255, 42, 77, 0.45);
+      }
+    }
+    .neon-bang {
+      font-size: 6rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #ff4d6d;
+      text-shadow:
+        0 0 12px #ff2a4d,
+        0 0 28px #ff2a4d,
+        0 0 56px #ff002b;
+      margin-bottom: 12px;
+      animation: bangShake 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes bangShake {
+      from { transform: scale(1) rotate(-4deg); }
+      to { transform: scale(1.08) rotate(4deg); }
+    }
+    .neon-title {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #ffe4e6;
+      text-shadow:
+        0 0 10px #ff2a4d,
+        0 0 26px #ff2a4d;
+      margin-bottom: 14px;
+    }
+    .neon-list {
+      list-style: none;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: #fff1f2;
+      margin-bottom: 14px;
+    }
+    .neon-ratios {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 42, 77, 0.22);
+      border: 1px solid rgba(255, 107, 122, 0.7);
+      color: #fda4af;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
     /* Header */
     header {
       display: flex;
@@ -119,48 +214,6 @@
     .nav-btn.logout { color: var(--muted); padding: 9px 12px; }
     .nav-btn.logout:hover { border-color: var(--expense); color: var(--expense); }
 
-    /* Warning Sign Banner */
-    #warningBanner {
-      display: none;
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(245, 158, 11, 0.16));
-      border: 1px solid rgba(255, 107, 122, 0.7);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 18px;
-      color: #ffe4e6;
-      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.15);
-    }
-    #warningBanner.show { display: flex; align-items: flex-start; gap: 12px; }
-    .warn-icon {
-      font-size: 1.5rem;
-      line-height: 1.1;
-      flex-shrink: 0;
-    }
-    .warn-content h3 {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: #fda4af;
-      margin-bottom: 4px;
-      letter-spacing: 0.01em;
-    }
-    .warn-content ul {
-      list-style: none;
-      font-size: 0.86rem;
-      line-height: 1.55;
-      color: #fff1f2;
-    }
-    .warn-content li::before {
-      content: "• ";
-      color: #fbbf24;
-      font-weight: 700;
-    }
-    .warn-ratios {
-      margin-top: 6px;
-      font-size: 0.8rem;
-      color: #fcd34d;
-      font-weight: 600;
-    }
-
     /* Views */
     .view { display: none; }
     .view.active { display: block; }
@@ -206,6 +259,69 @@
     }
     .panel h2 { font-size: 1rem; color: var(--text); }
     .panel .hint { font-size: 0.78rem; color: var(--muted); }
+
+    /* Loan Balance Grid */
+    .loan-total-badge {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fda4af;
+      background: rgba(255, 107, 122, 0.12);
+      border: 1px solid rgba(255, 107, 122, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .loan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 780px) {
+      .loan-grid { grid-template-columns: 1fr; }
+    }
+    .loan-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .loan-item-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .loan-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .loan-input-row input {
+      flex: 1;
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-save-loan {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-save-loan:hover { filter: brightness(1.1); }
+    .loan-saved-msg {
+      font-size: 0.74rem;
+      color: var(--income);
+      min-height: 14px;
+      text-align: right;
+    }
 
     /* Chart */
     .chart-box { position: relative; width: 100%; height: 260px; }
@@ -333,6 +449,16 @@
   </style>
 </head>
 <body>
+  <!-- 전체 화면 빨간 네온 WARNING SIGN 오버레이 (처음 가계부 열었을 때 2초간 표시) -->
+  <div id="warningOverlay" role="alertdialog" aria-live="assertive" onclick="hideWarningOverlay()">
+    <div class="neon-warning-box">
+      <div class="neon-bang">!</div>
+      <div class="neon-title">WARNING SIGN</div>
+      <ul class="neon-list" id="warningList"></ul>
+      <div class="neon-ratios" id="warningRatios"></div>
+    </div>
+  </div>
+
   <!-- 로그인 화면 (Firebase Google Auth) -->
   <div id="authGate">
     <h1>범희 &amp; 설빈 공유 가계부</h1>
@@ -376,16 +502,6 @@
 
     <!-- [VIEW 1] 메인 가계부 화면 -->
     <main id="budgetView" class="view active">
-      <!-- Warning Sign Banner -->
-      <section id="warningBanner" role="alert">
-        <div class="warn-icon">⚠️</div>
-        <div class="warn-content">
-          <h3>WARNING SIGN — 지출을 줄이고 저축을 늘려야 해요!</h3>
-          <ul id="warningList"></ul>
-          <div class="warn-ratios" id="warningRatios"></div>
-        </div>
-      </section>
-
       <section class="summary-grid">
         <div class="summary-card">
           <div class="label">총 소득</div>
@@ -413,6 +529,40 @@
           <div class="sub-meta">
             <span>저축률</span>
             <strong id="savingRatioText">0.0%</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 대출 잔여금 섹션 (트렌드 그래프 위) -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>대출 잔여금</h2>
+          <span class="loan-total-badge" id="loanTotalBadge">총 잔여금: 0원</span>
+        </div>
+        <div class="loan-grid">
+          <div class="loan-item">
+            <div class="loan-item-label">주택담보대출 잔여금</div>
+            <div class="loan-input-row">
+              <input type="number" id="loanMortgage" min="0" placeholder="금액 (원)" />
+              <button type="button" class="btn-save-loan" onclick="saveLoan('mortgage')">저장</button>
+            </div>
+            <div class="loan-saved-msg" id="loanMsgMortgage"></div>
+          </div>
+          <div class="loan-item">
+            <div class="loan-item-label">범희 신용대출 잔여금</div>
+            <div class="loan-input-row">
+              <input type="number" id="loanBeomhee" min="0" placeholder="금액 (원)" />
+              <button type="button" class="btn-save-loan" onclick="saveLoan('beomhee')">저장</button>
+            </div>
+            <div class="loan-saved-msg" id="loanMsgBeomhee"></div>
+          </div>
+          <div class="loan-item">
+            <div class="loan-item-label">설빈 신용대출 잔여금</div>
+            <div class="loan-input-row">
+              <input type="number" id="loanSeolbin" min="0" placeholder="금액 (원)" />
+              <button type="button" class="btn-save-loan" onclick="saveLoan('seolbin')">저장</button>
+            </div>
+            <div class="loan-saved-msg" id="loanMsgSeolbin"></div>
           </div>
         </div>
       </section>
@@ -571,7 +721,7 @@
       getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
+      getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -608,11 +758,17 @@
 
     let entries = [];
     let deliveries = [];
+    let loanBalances = { mortgage: 0, beomhee: 0, seolbin: 0 };
     let currentView = "budget";
     let trendChart = null;
     let unsubBudget = null;
     let unsubDelivery = null;
+    let unsubLoans = null;
     let editingId = null;
+
+    // 처음 가계부를 열었을 때만 경고 오버레이 1회 표시
+    let hasShownWarningOnLoad = false;
+    let warningTimer = null;
 
     // DOM 요소
     const authGate = document.getElementById("authGate");
@@ -629,9 +785,14 @@
     const budgetView = document.getElementById("budgetView");
     const deliveryView = document.getElementById("deliveryView");
 
-    const warningBanner = document.getElementById("warningBanner");
+    const warningOverlay = document.getElementById("warningOverlay");
     const warningList = document.getElementById("warningList");
     const warningRatios = document.getElementById("warningRatios");
+
+    const loanMortgage = document.getElementById("loanMortgage");
+    const loanBeomhee = document.getElementById("loanBeomhee");
+    const loanSeolbin = document.getElementById("loanSeolbin");
+    const loanTotalBadge = document.getElementById("loanTotalBadge");
 
     const formPanel = document.getElementById("formPanel");
     const formTitle = document.getElementById("formTitle");
@@ -665,6 +826,25 @@
 
     const formatWon = (n) => `${Number(n || 0).toLocaleString("ko-KR")}원`;
 
+    window.hideWarningOverlay = () => {
+      if (warningTimer) { clearTimeout(warningTimer); warningTimer = null; }
+      warningOverlay.classList.add("fade-out");
+      setTimeout(() => {
+        warningOverlay.classList.remove("show", "fade-out");
+      }, 360);
+    };
+
+    function showWarningOverlay(warnings, targetMonth, expenseRatio, savingRatio) {
+      warningList.innerHTML = warnings.map((w) => `<li>${w}</li>`).join("");
+      warningRatios.textContent = `${targetMonth} 기준 — 지출 ${expenseRatio.toFixed(1)}% / 저축 ${savingRatio.toFixed(1)}%`;
+      warningOverlay.classList.remove("fade-out");
+      warningOverlay.classList.add("show");
+      if (warningTimer) clearTimeout(warningTimer);
+      warningTimer = setTimeout(() => {
+        window.hideWarningOverlay();
+      }, 2000);
+    }
+
     function updateCategoryOptions(selectedValue) {
       const list = CATEGORY_MAP[typeSelect.value] || [];
       categorySelect.innerHTML = list.map((name) => `<option value="${name}">${name}</option>`).join("");
@@ -675,6 +855,42 @@
     typeSelect.addEventListener("change", () => updateCategoryOptions());
     monthFilter.addEventListener("change", () => renderAll());
     updateCategoryOptions();
+
+    // 대출 잔여금 렌더링 & 저장
+    function renderLoans() {
+      if (document.activeElement !== loanMortgage) loanMortgage.value = loanBalances.mortgage || 0;
+      if (document.activeElement !== loanBeomhee) loanBeomhee.value = loanBalances.beomhee || 0;
+      if (document.activeElement !== loanSeolbin) loanSeolbin.value = loanBalances.seolbin || 0;
+      const total =
+        Number(loanBalances.mortgage || 0) +
+        Number(loanBalances.beomhee || 0) +
+        Number(loanBalances.seolbin || 0);
+      loanTotalBadge.textContent = `총 잔여금: ${formatWon(total)}`;
+    }
+
+    window.saveLoan = async (key) => {
+      const inputMap = {
+        mortgage: loanMortgage,
+        beomhee: loanBeomhee,
+        seolbin: loanSeolbin
+      };
+      const msgMap = {
+        mortgage: document.getElementById("loanMsgMortgage"),
+        beomhee: document.getElementById("loanMsgBeomhee"),
+        seolbin: document.getElementById("loanMsgSeolbin")
+      };
+      const val = Number(inputMap[key].value || 0);
+      if (val < 0) return;
+
+      await setDoc(doc(db, "loan_balances", "current"), {
+        [key]: val,
+        updatedAt: Date.now()
+      }, { merge: true });
+
+      const msgEl = msgMap[key];
+      msgEl.textContent = "저장됨";
+      setTimeout(() => { msgEl.textContent = ""; }, 1800);
+    };
 
     // 수정 모드 해제
     function resetEditMode() {
@@ -752,15 +968,33 @@
         },
         (err) => console.error(err)
       );
+
+      unsubLoans = onSnapshot(
+        doc(db, "loan_balances", "current"),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            loanBalances = {
+              mortgage: Number(data.mortgage || 0),
+              beomhee: Number(data.beomhee || 0),
+              seolbin: Number(data.seolbin || 0)
+            };
+          }
+          renderLoans();
+        },
+        (err) => console.error(err)
+      );
     }
 
     function stopListeners() {
       if (unsubBudget) { unsubBudget(); unsubBudget = null; }
       if (unsubDelivery) { unsubDelivery(); unsubDelivery = null; }
+      if (unsubLoans) { unsubLoans(); unsubLoans = null; }
     }
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
+        hasShownWarningOnLoad = false;
         authGate.style.display = "none";
         appRoot.style.display = "block";
         userBadge.textContent = user.email || user.displayName || "로그인됨";
@@ -769,6 +1003,7 @@
         stopListeners();
         entries = [];
         deliveries = [];
+        loanBalances = { mortgage: 0, beomhee: 0, seolbin: 0 };
         appRoot.style.display = "none";
         authGate.style.display = "block";
       }
@@ -858,6 +1093,7 @@
     };
 
     function renderAll() {
+      renderLoans();
       renderBudget();
       renderDelivery();
     }
@@ -893,23 +1129,19 @@
       const expenseRatio = sumIncome > 0 ? (sumExpense / sumIncome) * 100 : 0;
       const savingRatio = sumIncome > 0 ? (sumSaving / sumIncome) * 100 : 0;
 
-      // WARNING SIGN 체크 (소득이 있는 경우에만 비율 판정)
-      const warnings = [];
-      if (sumIncome > 0) {
+      // WARNING SIGN 체크 (처음 가계부를 열었을 때 1회만, 2초간 표시)
+      if (!hasShownWarningOnLoad && entries.length > 0 && sumIncome > 0) {
+        hasShownWarningOnLoad = true;
+        const warnings = [];
         if (expenseRatio >= 50) {
-          warnings.push(`소득 대비 지출이 ${expenseRatio.toFixed(1)}%로 기준(50% 이상)을 넘었습니다. 소비를 줄여보세요.`);
+          warnings.push(`소득 대비 지출이 ${expenseRatio.toFixed(1)}%로 기준(50% 이상)을 넘었습니다.`);
         }
         if (savingRatio <= 30) {
-          warnings.push(`소득 대비 저축이 ${savingRatio.toFixed(1)}%로 기준(30% 이하)에 미달합니다. 저축을 더 늘려보세요.`);
+          warnings.push(`소득 대비 저축이 ${savingRatio.toFixed(1)}%로 기준(30% 이하)에 미달합니다.`);
         }
-      }
-
-      if (warnings.length > 0) {
-        warningList.innerHTML = warnings.map((w) => `<li>${w}</li>`).join("");
-        warningRatios.textContent = `현재 ${targetMonth} 기준 — 지출 비율 ${expenseRatio.toFixed(1)}% / 저축 비율 ${savingRatio.toFixed(1)}%`;
-        warningBanner.classList.add("show");
-      } else {
-        warningBanner.classList.remove("show");
+        if (warnings.length > 0) {
+          showWarningOverlay(warnings, targetMonth, expenseRatio, savingRatio);
+        }
       }
 
       const cumSaving = entries
