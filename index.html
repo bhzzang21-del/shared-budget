@@ -218,7 +218,7 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Summary Cards (5 columns including Net Worth) */
+    /* Summary Cards (5 columns including Blue Neon Net Worth) */
     .summary-grid {
       display: grid; grid-template-columns: repeat(5, 1fr);
       gap: 12px; margin-bottom: 18px;
@@ -231,9 +231,44 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px 16px;
     }
+    /* 파란색 네온사인 강조 순자산 카드 */
     .summary-card.net-worth-card {
-      border-color: rgba(96, 165, 250, 0.45);
-      background: linear-gradient(180deg, rgba(25, 42, 74, 0.72) 0%, var(--card) 100%);
+      background: linear-gradient(145deg, rgba(14, 34, 72, 0.96) 0%, rgba(10, 22, 48, 0.98) 100%);
+      border: 2px solid #38bdf8;
+      box-shadow:
+        0 0 12px rgba(56, 189, 248, 0.7),
+        0 0 28px rgba(59, 130, 246, 0.45),
+        inset 0 0 18px rgba(56, 189, 248, 0.22);
+      animation: blueNeonPulse 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes blueNeonPulse {
+      from {
+        box-shadow:
+          0 0 10px rgba(56, 189, 248, 0.6),
+          0 0 24px rgba(59, 130, 246, 0.35),
+          inset 0 0 14px rgba(56, 189, 248, 0.16);
+      }
+      to {
+        box-shadow:
+          0 0 16px rgba(56, 189, 248, 0.95),
+          0 0 38px rgba(59, 130, 246, 0.65),
+          inset 0 0 24px rgba(56, 189, 248, 0.3);
+      }
+    }
+    .summary-card.net-worth-card .label {
+      color: #7dd3fc;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+    .summary-card.net-worth-card .value {
+      color: #e0f2fe;
+      text-shadow:
+        0 0 8px rgba(56, 189, 248, 0.95),
+        0 0 18px rgba(59, 130, 246, 0.75);
+    }
+    .summary-card.net-worth-card .sub-meta {
+      border-top-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
     }
     .summary-card .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
     .summary-card .value {
@@ -242,9 +277,9 @@
     .summary-card .sub-meta {
       margin-top: 6px; padding-top: 6px;
       border-top: 1px dashed var(--border);
-      font-size: 0.75rem; color: var(--muted);
+      font-size: 0.73rem; color: var(--muted);
       display: flex; justify-content: space-between; align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
     .sub-meta strong { color: #93c5fd; font-variant-numeric: tabular-nums; }
     .c-income { color: var(--income); }
@@ -608,11 +643,11 @@
           </div>
         </div>
         <div class="summary-card net-worth-card">
-          <div class="label">순자산 (주식 - 대출)</div>
+          <div class="label">순자산 (주식 + 저축 - 대출)</div>
           <div class="value" id="netWorthValue">0원</div>
           <div class="sub-meta">
-            <span>주식 - 대출</span>
-            <strong id="netWorthBreakdown" style="color:var(--muted);font-weight:600;">0원 / 0원</strong>
+            <span>주식/저축/대출</span>
+            <strong id="netWorthBreakdown" style="color:#bae6fd;font-weight:600;">0/0/0</strong>
           </div>
         </div>
       </section>
@@ -621,13 +656,13 @@
       <section class="panel stock-panel">
         <div class="panel-head">
           <h2>주식계좌 자산</h2>
-          <span class="stock-total-badge" id="stockTotalBadge">총 자산: 0원</span>
+          <span class="stock-total-badge" id="stockTotalBadge">총 주식자산: 0원</span>
         </div>
         <div class="stock-grid">
           <div class="stock-item">
             <div class="stock-item-label">국내주식</div>
             <div class="loan-input-row">
-              <input type="number" id="stockDomestic" min="0" placeholder="금액 (원)" />
+              <input type="number" id="stockDomestic" min="0" placeholder="금액 (원)" oninput="previewTotals()" />
               <button type="button" class="btn-save-stock" onclick="saveStock('domestic')">수정</button>
             </div>
             <div class="loan-saved-msg" id="stockMsgDomestic"></div>
@@ -635,7 +670,7 @@
           <div class="stock-item">
             <div class="stock-item-label">해외주식</div>
             <div class="loan-input-row">
-              <input type="number" id="stockOverseas" min="0" placeholder="금액 (원)" />
+              <input type="number" id="stockOverseas" min="0" placeholder="금액 (원)" oninput="previewTotals()" />
               <button type="button" class="btn-save-stock" onclick="saveStock('overseas')">수정</button>
             </div>
             <div class="loan-saved-msg" id="stockMsgOverseas"></div>
@@ -643,7 +678,7 @@
           <div class="stock-item">
             <div class="stock-item-label">개인연금</div>
             <div class="loan-input-row">
-              <input type="number" id="stockPersonalPension" min="0" placeholder="금액 (원)" />
+              <input type="number" id="stockPersonalPension" min="0" placeholder="금액 (원)" oninput="previewTotals()" />
               <button type="button" class="btn-save-stock" onclick="saveStock('personalPension')">수정</button>
             </div>
             <div class="loan-saved-msg" id="stockMsgPersonalPension"></div>
@@ -651,7 +686,7 @@
           <div class="stock-item">
             <div class="stock-item-label">퇴직연금</div>
             <div class="loan-input-row">
-              <input type="number" id="stockRetirementPension" min="0" placeholder="금액 (원)" />
+              <input type="number" id="stockRetirementPension" min="0" placeholder="금액 (원)" oninput="previewTotals()" />
               <button type="button" class="btn-save-stock" onclick="saveStock('retirementPension')">수정</button>
             </div>
             <div class="loan-saved-msg" id="stockMsgRetirementPension"></div>
@@ -669,7 +704,7 @@
           <div class="loan-item">
             <div class="loan-item-label">주택담보대출 잔여금</div>
             <div class="loan-input-row">
-              <input type="number" id="loanMortgage" min="0" placeholder="금액 (원)" />
+              <input type="number" id="loanMortgage" min="0" placeholder="금액 (원)" oninput="previewTotals()" />
               <button type="button" class="btn-save-loan" onclick="saveLoan('mortgage')">수정</button>
             </div>
             <div class="loan-saved-msg" id="loanMsgMortgage"></div>
@@ -677,7 +712,7 @@
           <div class="loan-item">
             <div class="loan-item-label">범희 신용대출 잔여금</div>
             <div class="loan-input-row">
-              <input type="number" id="loanBeomhee" min="0" placeholder="금액 (원)" />
+              <input type="number" id="loanBeomhee" min="0" placeholder="금액 (원)" oninput="previewTotals()" />
               <button type="button" class="btn-save-loan" onclick="saveLoan('beomhee')">수정</button>
             </div>
             <div class="loan-saved-msg" id="loanMsgBeomhee"></div>
@@ -685,7 +720,7 @@
           <div class="loan-item">
             <div class="loan-item-label">설빈 신용대출 잔여금</div>
             <div class="loan-input-row">
-              <input type="number" id="loanSeolbin" min="0" placeholder="금액 (원)" />
+              <input type="number" id="loanSeolbin" min="0" placeholder="금액 (원)" oninput="previewTotals()" />
               <button type="button" class="btn-save-loan" onclick="saveLoan('seolbin')">수정</button>
             </div>
             <div class="loan-saved-msg" id="loanMsgSeolbin"></div>
@@ -966,7 +1001,7 @@
       const abs = Math.abs(n);
       if (abs >= 100000000) return `${(n / 100000000).toFixed(1)}억`;
       if (abs >= 10000) return `${Math.round(n / 10000).toLocaleString("ko-KR")}만`;
-      return `${Number(n || 0).toLocaleString("ko-KR")}원`;
+      return `${Number(n || 0).toLocaleString("ko-KR")}`;
     };
 
     window.hideWarningOverlay = () => {
@@ -999,7 +1034,33 @@
     monthFilter.addEventListener("change", () => renderAll());
     updateCategoryOptions();
 
-    // 순자산 계산 및 렌더링 (주식계좌 자산 총액 - 대출 잔여금 총액)
+    function getCumSaving() {
+      return entries
+        .filter((e) => e.type === "saving" && (e.date || "") >= CUM_SAVING_START)
+        .reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
+    }
+
+    // 입력 중에도 총 주식자산 / 총 잔여금 / 순자산 실시간 미리보기 반영
+    window.previewTotals = () => {
+      const stockTotal =
+        Number(stockDomestic.value || 0) +
+        Number(stockOverseas.value || 0) +
+        Number(stockPersonalPension.value || 0) +
+        Number(stockRetirementPension.value || 0);
+      const loanTotal =
+        Number(loanMortgage.value || 0) +
+        Number(loanBeomhee.value || 0) +
+        Number(loanSeolbin.value || 0);
+      const savingTotal = getCumSaving();
+      const netWorth = stockTotal + savingTotal - loanTotal;
+
+      stockTotalBadge.textContent = `총 주식자산: ${formatWon(stockTotal)}`;
+      loanTotalBadge.textContent = `총 잔여금: ${formatWon(loanTotal)}`;
+      netWorthValue.textContent = formatWon(netWorth);
+      netWorthBreakdown.textContent = `${formatCompact(stockTotal)} + ${formatCompact(savingTotal)} - ${formatCompact(loanTotal)}`;
+    };
+
+    // 순자산 계산 및 렌더링 (주식계좌 자산 총액 + 저축금액 누적액 - 대출 잔여금 총액)
     function renderNetWorth() {
       const stockTotal =
         Number(stockAssets.domestic || 0) +
@@ -1010,12 +1071,11 @@
         Number(loanBalances.mortgage || 0) +
         Number(loanBalances.beomhee || 0) +
         Number(loanBalances.seolbin || 0);
-      const netWorth = stockTotal - loanTotal;
+      const savingTotal = getCumSaving();
+      const netWorth = stockTotal + savingTotal - loanTotal;
 
       netWorthValue.textContent = formatWon(netWorth);
-      netWorthValue.classList.remove("c-income", "c-expense");
-      netWorthValue.classList.add(netWorth >= 0 ? "c-income" : "c-expense");
-      netWorthBreakdown.textContent = `${formatCompact(stockTotal)} - ${formatCompact(loanTotal)}`;
+      netWorthBreakdown.textContent = `${formatCompact(stockTotal)} + ${formatCompact(savingTotal)} - ${formatCompact(loanTotal)}`;
     }
 
     // 주식계좌 자산 렌더링 & 저장
@@ -1029,7 +1089,7 @@
         Number(stockAssets.overseas || 0) +
         Number(stockAssets.personalPension || 0) +
         Number(stockAssets.retirementPension || 0);
-      stockTotalBadge.textContent = `총 자산: ${formatWon(total)}`;
+      stockTotalBadge.textContent = `총 주식자산: ${formatWon(total)}`;
       renderNetWorth();
     }
 
@@ -1368,9 +1428,7 @@
         }
       }
 
-      const cumSaving = entries
-        .filter((e) => e.type === "saving" && (e.date || "") >= CUM_SAVING_START)
-        .reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
+      const cumSaving = getCumSaving();
 
       document.getElementById("sumIncome").textContent = formatWon(sumIncome);
       document.getElementById("sumExpense").textContent = formatWon(sumExpense);
@@ -1379,6 +1437,9 @@
       document.getElementById("cumSavingTotal").textContent = formatWon(cumSaving);
       document.getElementById("sumBalance").textContent = formatWon(sumIncome - sumExpense - sumSaving);
       document.getElementById("savingRatioText").textContent = `${savingRatio.toFixed(1)}%`;
+
+      // 누적 저축액이 바뀌면 순자산도 즉시 갱신
+      renderNetWorth();
 
       document.getElementById("bdIncomeTotal").textContent = formatWon(sumIncome);
       document.getElementById("bdIncome").innerHTML = CATEGORY_MAP.income
